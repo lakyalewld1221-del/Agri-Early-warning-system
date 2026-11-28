@@ -77,62 +77,7 @@ crop_encoder = LabelEncoder()
 region_encoder.fit(sorted(df['Region'].unique()))
 crop_encoder.fit(sorted(df['crop type'].unique()))
 
-# =====================================================
-# CROP IMAGES (using free Unsplash URLs)
-# =====================================================
 
-CROP_IMAGES = {
-    "Maize":   "https://upload.wikimedia.org/wikipedia/commons/thumb/4/41/Simple_corn_on_the_cob.jpg/320px-Simple_corn_on_the_cob.jpg",
-    "Wheat":   "https://upload.wikimedia.org/wikipedia/commons/thumb/5/5e/WheatBread_transparency.png/320px-WheatBread_transparency.png",
-    "Teff":    "https://upload.wikimedia.org/wikipedia/commons/thumb/4/45/Eragrostis_tef_-_teff_%28aka%29.jpg/320px-Eragrostis_tef_-_teff_%28aka%29.jpg",
-    "Barley":  "https://upload.wikimedia.org/wikipedia/commons/thumb/9/99/Barleyleaf.jpg/320px-Barleyleaf.jpg",
-    "Sorghum": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/84/Sorghum_crop.jpg/320px-Sorghum_crop.jpg",
-    "Millet":  "https://upload.wikimedia.org/wikipedia/commons/thumb/2/21/Panicum_miliaceum_USDA.jpg/320px-Panicum_miliaceum_USDA.jpg",
-    "Oats":    "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e4/Avena_sativa_-_K%C3%B6hler%E2%80%93s_Medizinal-Pflanzen-016.jpg/320px-Avena_sativa_-_K%C3%B6hler%E2%80%93s_Medizinal-Pflanzen-016.jpg",
-}
-
-DEFAULT_CROP_IMAGE = "https://upload.wikimedia.org/wikipedia/commons/thumb/a/ab/Farmland_at_sunset.jpg/320px-Farmland_at_sunset.jpg"
-
-# =====================================================
-# CROP LAND/ACRES IMAGES — fields filled with each crop
-# =====================================================
-
-CROP_LAND_IMAGES = {
-    # Maize — a field full of maize/corn plants
-    "Maize":   "https://upload.wikimedia.org/wikipedia/commons/thumb/9/9d/Cornfield_banner.jpg/640px-Cornfield_banner.jpg",
-    # Wheat — a golden wheat field
-    "Wheat":   "https://upload.wikimedia.org/wikipedia/commons/thumb/7/7c/Wheat_field_in_Dorset%2C_England_-_July_2009.jpg/640px-Wheat_field_in_Dorset%2C_England_-_July_2009.jpg",
-    # Teff — a teff crop field
-    "Teff":    "https://upload.wikimedia.org/wikipedia/commons/thumb/4/45/Eragrostis_tef_-_teff_%28aka%29.jpg/640px-Eragrostis_tef_-_teff_%28aka%29.jpg",
-    # Barley — a barley field
-    "Barley":  "https://upload.wikimedia.org/wikipedia/commons/thumb/0/0e/Barley_field.jpg/640px-Barley_field.jpg",
-    # Sorghum — a sorghum crop field
-    "Sorghum": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/34/Sorghum_crop_Andhra_Pradesh_India.jpg/640px-Sorghum_crop_Andhra_Pradesh_India.jpg",
-    # Millet — a millet field
-    "Millet":  "https://upload.wikimedia.org/wikipedia/commons/thumb/2/21/Panicum_miliaceum_USDA.jpg/640px-Panicum_miliaceum_USDA.jpg",
-    # Oats — an oats field
-    "Oats":    "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e4/Avena_sativa_-_K%C3%B6hler%E2%80%93s_Medizinal-Pflanzen-016.jpg/640px-Avena_sativa_-_K%C3%B6hler%E2%80%93s_Medizinal-Pflanzen-016.jpg",
-}
-
-DEFAULT_LAND_IMAGE = "https://upload.wikimedia.org/wikipedia/commons/thumb/a/ab/Farmland_at_sunset.jpg/640px-Farmland_at_sunset.jpg"
-
-def get_crop_land_image(crop_name):
-    """Return field image filled with the selected crop type."""
-    if crop_name in CROP_LAND_IMAGES:
-        return CROP_LAND_IMAGES[crop_name]
-    for key in CROP_LAND_IMAGES:
-        if key.lower() in crop_name.lower() or crop_name.lower() in key.lower():
-            return CROP_LAND_IMAGES[key]
-    return DEFAULT_LAND_IMAGE
-
-def get_crop_image(crop_name):
-    """Return close-up image of the crop."""
-    if crop_name in CROP_IMAGES:
-        return CROP_IMAGES[crop_name]
-    for key in CROP_IMAGES:
-        if key.lower() in crop_name.lower() or crop_name.lower() in key.lower():
-            return CROP_IMAGES[key]
-    return DEFAULT_CROP_IMAGE
 
 # =====================================================
 # HELPER FUNCTIONS
