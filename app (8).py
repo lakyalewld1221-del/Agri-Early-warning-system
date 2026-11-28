@@ -670,11 +670,11 @@ elif page == "🤖 Prediction":
     st.markdown("---")
     img_col, land_col, info_col = st.columns([1, 1, 2])
     with img_col:
-        crop_img_url = get_crop_image(selected_crop)
-        st.image(crop_img_url, caption=f"🌾 {selected_crop}", use_container_width=True)
+        # crop_img_url = get_crop_image(selected_crop)
+       # st.image(crop_img_url, caption=f"🌾 {selected_crop}", use_container_width=True)
     with land_col:
-        land_img_url = get_crop_land_image(selected_crop)
-        st.image(land_img_url, caption=f"🌱 {selected_crop} Field (Acres)", use_container_width=True)
+       # land_img_url = get_crop_land_image(selected_crop)
+       # st.image(land_img_url, caption=f"🌱 {selected_crop} Field (Acres)", use_container_width=True)
     with info_col:
         st.markdown(f"### Selected Input")
         st.markdown(f"- 🌍 **Region:** {selected_region}")
