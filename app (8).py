@@ -77,8 +77,6 @@ crop_encoder = LabelEncoder()
 region_encoder.fit(sorted(df['Region'].unique()))
 crop_encoder.fit(sorted(df['crop type'].unique()))
 
-
-
 # =====================================================
 # HELPER FUNCTIONS
 # =====================================================
@@ -147,7 +145,7 @@ def get_risk_reasons(region, crop, year, risk_code, input_data):
             "⚠️ **Monitor closely** — situation may worsen without intervention.",
             "📊 Strengthen early warning monitoring for the coming season.",
             "📦 Build buffer food stocks as a precautionary measure.",
-            "🧑‍🌾 Provide farmers with training on improved agricultural practices.",
+            "🧑🌾 Provide farmers with training on improved agricultural practices.",
         ]
     else:  # Low Risk
         base_rec = [
@@ -449,7 +447,7 @@ def get_risk_reasons(region, crop, year, risk_code, input_data):
                 "🌿 Enset is drought tolerant — maintain existing plants and avoid uprooting.",
                 "🍄 Monitor for enset xanthomonas wilt — remove and destroy infected plants.",
                 "🌱 Plant disease-free suckers from certified sources only.",
-                "👨‍🌾 Strengthen community-based enset management practices.",
+                "👨🌾 Strengthen community-based enset management practices.",
             ]
         elif risk_code == 1:
             crop_rec = [
@@ -516,7 +514,7 @@ def get_risk_reasons(region, crop, year, risk_code, input_data):
                 f"🌱 Use improved {crop} varieties adapted to local conditions.",
                 f"💧 Apply supplemental irrigation during critical growth stages of {crop}.",
                 f"🐛 Increase pest and disease monitoring for {crop} fields.",
-                f"🧑‍🌾 Provide emergency agronomic support to {crop} farmers in {region}.",
+                f"🧑🌾 Provide emergency agronomic support to {crop} farmers in {region}.",
             ]
         elif risk_code == 1:
             crop_rec = [
@@ -665,41 +663,25 @@ elif page == "🤖 Prediction":
     with col3:
         selected_year = st.selectbox("📅 Year", options=sorted(df["Year"].unique(), reverse=True))
 
-
-    
-        st.markdown(f"### Selected Input")
-        st.markdown(f"- 🌍 **Region:** {selected_region}")
-        st.markdown(f"- 🌾 **Crop Type:** {selected_crop}")
-        st.markdown(f"- 📅 **Year:** {selected_year}")
-        crop_data = df[df["crop type"] == selected_crop]
-        if not crop_data.empty:
-            region_crop_data = df[
-                (df["crop type"] == selected_crop) &
-                (df["Region"] == selected_region)
-            ]
-            avg_area = region_crop_data['Area cultivated(Ha)'].mean() if not region_crop_data.empty else crop_data['Area cultivated(Ha)'].mean()
-            avg_prod = region_crop_data['Production(kg)'].mean() if not region_crop_data.empty else crop_data['Production(kg)'].mean()
-            st.markdown(f"- 📋 **Records for this crop:** {len(crop_data)}")
-            st.markdown(f"- 📅 **Years available:** {int(crop_data['Year'].min())} – {int(crop_data['Year'].max())}")
-            st.markdown(f"- 🌍 **Regions with this crop:** {crop_data['Region'].nunique()}")
-            st.markdown(f"- 🌱 **Avg Area Cultivated:** {avg_area:,.1f} Ha")
-            st.markdown(f"- 📦 **Avg Production:** {avg_prod:,.1f} kg")
+    st.markdown("### Selected Input")
+    st.markdown(f"- 🌍 **Region:** {selected_region}")
+    st.markdown(f"- 🌾 **Crop Type:** {selected_crop}")
+    st.markdown(f"- 📅 **Year:** {selected_year}")
+    crop_data = df[df["crop type"] == selected_crop]
+    if not crop_data.empty:
+        region_crop_data = df[
+            (df["crop type"] == selected_crop) &
+            (df["Region"] == selected_region)
+        ]
+        avg_area = region_crop_data['Area cultivated(Ha)'].mean() if not region_crop_data.empty else crop_data['Area cultivated(Ha)'].mean()
+        avg_prod = region_crop_data['Production(kg)'].mean() if not region_crop_data.empty else crop_data['Production(kg)'].mean()
+        st.markdown(f"- 📋 **Records for this crop:** {len(crop_data)}")
+        st.markdown(f"- 📅 **Years available:** {int(crop_data['Year'].min())} – {int(crop_data['Year'].max())}")
+        st.markdown(f"- 🌍 **Regions with this crop:** {crop_data['Region'].nunique()}")
+        st.markdown(f"- 🌱 **Avg Area Cultivated:** {avg_area:,.1f} Ha")
+        st.markdown(f"- 📦 **Avg Production:** {avg_prod:,.1f} kg")
 
     st.markdown("---")
-
-    st.markdown("---")
-
-    # Gallery of the 7 crop types on the Prediction page
-    st.markdown("### 🌾 Crop Field Gallery")
-    crop_names = ["Maize", "Wheat", "Teff", "Barley", "Sorghum", "Millet", "Oats"]
-    gallery_cols = st.columns(4)
-    for i, crop_name in enumerate(crop_names):
-        with gallery_cols[i % 4]:
-            st.image(
-                get_crop_land_image(crop_name),
-                caption=f"🌱 {crop_name} Field",
-                use_container_width=True
-            )
 
     # Show prediction results only after the button is clicked
     if st.button("🔍 Predict Risk", use_container_width=True):
@@ -719,35 +701,28 @@ elif page == "🤖 Prediction":
             f"**Region:** {selected_region} | **Crop:** {selected_crop} | **Year:** {selected_year}"
         )
         st.markdown("---")
-        res_img_col, res_results_col = st.columns([1, 2])
-        with res_img_col:
-            st.image(
-                get_crop_image(selected_crop),
-                caption=f"🌾 {selected_crop}",
-                use_container_width=True
+        
+        col1, col2 = st.columns(2)
+        with col1:
+            xgb_color = get_risk_color(xgb_pred)
+            st.markdown(
+                f"""<div style='background-color:{xgb_color}; padding:30px;
+                border-radius:12px; text-align:center;'>
+                <h2 style='color:white; margin:0;'>🚀 XGBoost</h2>
+                <h1 style='color:white; margin:10px 0 0 0;'>{get_risk_label(xgb_pred)}</h1>
+                </div>""",
+                unsafe_allow_html=True
             )
-        with res_results_col:
-            col1, col2 = st.columns(2)
-            with col1:
-                xgb_color = get_risk_color(xgb_pred)
-                st.markdown(
-                    f"""<div style='background-color:{xgb_color}; padding:30px;
-                    border-radius:12px; text-align:center;'>
-                    <h2 style='color:white; margin:0;'>🚀 XGBoost</h2>
-                    <h1 style='color:white; margin:10px 0 0 0;'>{get_risk_label(xgb_pred)}</h1>
-                    </div>""",
-                    unsafe_allow_html=True
-                )
-            with col2:
-                rf_color = get_risk_color(rf_pred)
-                st.markdown(
-                    f"""<div style='background-color:{rf_color}; padding:30px;
-                    border-radius:12px; text-align:center;'>
-                    <h2 style='color:white; margin:0;'>🌳 Random Forest</h2>
-                    <h1 style='color:white; margin:10px 0 0 0;'>{get_risk_label(rf_pred)}</h1>
-                    </div>""",
-                    unsafe_allow_html=True
-                )
+        with col2:
+            rf_color = get_risk_color(rf_pred)
+            st.markdown(
+                f"""<div style='background-color:{rf_color}; padding:30px;
+                border-radius:12px; text-align:center;'>
+                <h2 style='color:white; margin:0;'>🌳 Random Forest</h2>
+                <h1 style='color:white; margin:10px 0 0 0;'>{get_risk_label(rf_pred)}</h1>
+                </div>""",
+                unsafe_allow_html=True
+            )
         st.markdown("---")
         if xgb_pred == rf_pred:
             st.success(
@@ -1062,7 +1037,6 @@ elif page == "🗺️ Ethiopia Risk Map":
     """, unsafe_allow_html=True)
 
     # ── Ethiopian region centre coordinates ─────────────────────────────────
-    # 10 regions + 2 city administrations
     REGION_COORDS = {
         "Tigray":            (14.0323, 38.3142),
         "Afar":              (11.7557, 40.9087),
@@ -1078,16 +1052,13 @@ elif page == "🗺️ Ethiopia Risk Map":
         "Sidama":            ( 6.7792, 38.4521),
     }
 
-    # Build a combined dataframe with risk info + coordinates
     def get_region_coords(region_name):
-        # exact match first
         if region_name in REGION_COORDS:
             return REGION_COORDS[region_name]
-        # partial match
         for key, coords in REGION_COORDS.items():
             if key.lower() in region_name.lower() or region_name.lower() in key.lower():
                 return coords
-        return (9.145, 40.489)  # Ethiopia centre fallback
+        return (9.145, 40.489)
 
     map_df = risk_df.copy()
     map_df['lat'] = map_df['Region'].apply(lambda r: get_region_coords(r)[0])
@@ -1100,7 +1071,7 @@ elif page == "🗺️ Ethiopia Risk Map":
     map_df['risk_code'] = map_df['Risk_Category'].apply(
         lambda c: 0 if 'Low' in c else (1 if 'Medium' in c else 2)
     )
-    map_df['size'] = 18  # marker size
+    map_df['size'] = 18
 
     # ── Full Ethiopia scatter map ────────────────────────────────────────────
     st.subheader("🗺️ Ethiopia — Full Country Risk Map")
@@ -1171,14 +1142,13 @@ elif page == "🗺️ Ethiopia Risk Map":
                 break
             reg = all_regions[r_idx]
             row_data = map_df[map_df['Region'] == reg].iloc[0]
-            color     = row_data['color']
-            risk_cat  = row_data['Risk_Category']
-            risk_val  = row_data['Predicted_Risk']
+            color       = row_data['color']
+            risk_cat    = row_data['Risk_Category']
+            risk_val    = row_data['Predicted_Risk']
             risk_code_r = int(row_data['risk_code'])
-            lat, lon  = row_data['lat'], row_data['lon']
+            lat, lon    = row_data['lat'], row_data['lon']
 
             with col:
-                # Mini scatter map zoomed to this region
                 reg_df = pd.DataFrame({
                     'Region':       [reg],
                     'lat':          [lat],
@@ -1225,7 +1195,6 @@ elif page == "🗺️ Ethiopia Risk Map":
                 st.plotly_chart(fig_mini, use_container_width=True,
                                 key=f"mini_{reg}")
 
-                # Risk badge
                 st.markdown(
                     f"""<div style='background:{color};padding:8px;
                     border-radius:8px;text-align:center;margin-top:-8px;'>
@@ -1246,9 +1215,9 @@ elif page == "🗺️ Ethiopia Risk Map":
 
         sel_data = map_df[map_df['Region'] == sel_region]
         if not sel_data.empty:
-            s         = sel_data.iloc[0]
-            color     = s['color']
-            risk_val  = s['Predicted_Risk']
+            s           = sel_data.iloc[0]
+            color       = s['color']
+            risk_val    = s['Predicted_Risk']
             risk_code_s = int(s['risk_code'])
             s_lat, s_lon = s['lat'], s['lon']
 
@@ -1318,8 +1287,6 @@ elif page == "🗺️ Ethiopia Risk Map":
         use_container_width=True
     )
 
-
-
     # ── Full Ethiopia choropleth map ─────────────────────────────────────────
     st.subheader("🗺️ Ethiopia — Full Country Risk Map")
     st.caption("Hover over a region to see its name and risk level.")
@@ -1370,7 +1337,6 @@ elif page == "🗺️ Ethiopia Risk Map":
     st.subheader("📍 Individual Region Maps")
     st.caption("Each card shows the food security risk for one Ethiopian region.")
 
-    # Build a colour lookup from risk_df
     region_color_map = {}
     region_risk_map  = {}
     for _, row in risk_df.iterrows():
@@ -1387,7 +1353,6 @@ elif page == "🗺️ Ethiopia Risk Map":
 
     all_regions = sorted(risk_df['Region'].unique())
 
-    # Show 3 region cards per row
     cards_per_row = 3
     for row_start in range(0, len(all_regions), cards_per_row):
         cols = st.columns(cards_per_row)
@@ -1400,7 +1365,6 @@ elif page == "🗺️ Ethiopia Risk Map":
             color = region_color_map.get(reg, '#6c757d')
 
             with col:
-                # Mini choropleth for this single region
                 region_row = risk_df[risk_df['Region'] == reg]
                 fig_mini = px.choropleth(
                     region_row,
@@ -1432,7 +1396,6 @@ elif page == "🗺️ Ethiopia Risk Map":
                 st.plotly_chart(fig_mini, use_container_width=True,
                                 key=f"mini_map_{reg}")
 
-                # Risk badge below the mini map
                 risk_code_r = (
                     0 if 'Low'    in info['category'] else
                     1 if 'Medium' in info['category'] else 2
@@ -1446,7 +1409,7 @@ elif page == "🗺️ Ethiopia Risk Map":
                     </div>""",
                     unsafe_allow_html=True
                 )
-                st.markdown(" ")   # spacing
+                st.markdown(" ")
 
     st.markdown("---")
 
@@ -1464,7 +1427,6 @@ elif page == "🗺️ Ethiopia Risk Map":
 
             hl_col1, hl_col2 = st.columns([1, 2])
             with hl_col1:
-                # Larger map of selected region
                 sel_row = risk_df[risk_df['Region'] == sel_region]
                 fig_sel = px.choropleth(
                     sel_row,
